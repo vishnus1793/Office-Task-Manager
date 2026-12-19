@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import toast from 'react-hot-toast';
 import api from '../../api/axios';
 import { Modal, Spinner } from '../ui';
+import { isoToLocalInput, localInputToISO } from '../../features/reminders/time.mjs';
 
 const EditTaskModal = ({ personal, open, task, onClose, members, isAdmin, onUpdated }) => {
   const [form, setForm] = useState({
@@ -11,6 +12,7 @@ const EditTaskModal = ({ personal, open, task, onClose, members, isAdmin, onUpda
     priority: task?.priority || 'medium',
     assignedTo: task?.assignedTo || '',
     dueDate: task?.dueDate || '',
+    reminderAt: isoToLocalInput(task?.reminderAt),
   });
   const [loading, setLoading] = useState(false);
 
@@ -20,6 +22,7 @@ const EditTaskModal = ({ personal, open, task, onClose, members, isAdmin, onUpda
         title: task.title, description: task.description || '',
         status: task.status, priority: task.priority,
         assignedTo: task.assignedTo || '', dueDate: task.dueDate || '',
+        reminderAt: isoToLocalInput(task.reminderAt),
       });
     }
   }, [task]);
@@ -28,7 +31,7 @@ const EditTaskModal = ({ personal, open, task, onClose, members, isAdmin, onUpda
     e.preventDefault();
     setLoading(true);
     try {
-      const payload = isAdmin ? { ...form, assignedTo: form.assignedTo || null, dueDate: form.dueDate || null }
+      const payload = isAdmin ? { ...form, assignedTo: form.assignedTo || null, dueDate: form.dueDate || null, reminderAt: localInputToISO(form.reminderAt) }
         : { status: form.status };
       await api.put(`/${personal ? 'normal' : 'tasks'}/${task.id}`, payload);
       toast.success('Task updated!');
@@ -94,6 +97,10 @@ const EditTaskModal = ({ personal, open, task, onClose, members, isAdmin, onUpda
             </div>
           </div>
         )}
+        {isAdmin && <div>
+          <label className="label" htmlFor="task-reminder-at">Reminder date and time</label>
+          <input id="task-reminder-at" type="datetime-local" className="input" value={form.reminderAt} onChange={f('reminderAt')} />
+        </div>}
         <div className="flex gap-3 pt-2">
           <button type="button" onClick={onClose} className="btn-secondary flex-1">Cancel</button>
           <button type="submit" disabled={loading} className="btn-primary flex-1 justify-center">

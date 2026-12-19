@@ -36,6 +36,7 @@ const taskRules = [
   body('priority').optional().isIn(['low', 'medium', 'high']).withMessage('Invalid priority.'),
   body('projectId').isUUID().withMessage('Valid project ID required.'),
   body('dueDate').optional().isDate().withMessage('Invalid date format.'),
+  body('reminderAt').optional({ nullable: true }).isISO8601({ strict: true }).withMessage('Invalid reminder timestamp.'),
 ];
 
 const taskUpdateRules = [
@@ -43,6 +44,7 @@ const taskUpdateRules = [
   body('status').optional().isIn(['todo', 'in_progress', 'done']),
   body('priority').optional().isIn(['low', 'medium', 'high']),
   body('dueDate').optional({ nullable: true }).isDate(),
+  body('reminderAt').optional({ nullable: true }).isISO8601({ strict: true }),
 ];
 
 module.exports = { validate, signupRules, loginRules, projectRules, taskRules, taskUpdateRules };

@@ -45,6 +45,7 @@ const Task = sequelize.define(
       type: DataTypes.DATEONLY,
       allowNull: true,
     },
+    reminderAt: { type: DataTypes.DATE, allowNull: true },
   },
   {
     tableName: 'tasks',

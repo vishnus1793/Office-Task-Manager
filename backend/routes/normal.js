@@ -12,10 +12,11 @@ const PersonalTask = sequelize.define('PersonalTask', {
   status: { type: DataTypes.STRING, defaultValue: 'todo', allowNull: false },
   priority: { type: DataTypes.STRING, defaultValue: 'medium', allowNull: false },
   dueDate: DataTypes.DATEONLY,
+  reminderAt: DataTypes.DATE,
 }, { tableName: 'personal_tasks', indexes: [{ fields: ['ownerId'] }] });
 
 const handle = fn => (req, res, next) => fn(req, res).catch(next);
-const fields = ['title', 'description', 'priority', 'status', 'dueDate'];
+const fields = ['title', 'description', 'priority', 'status', 'dueDate', 'reminderAt'];
 const values = body => Object.fromEntries(fields.filter(k => body[k] !== undefined).map(k => [k, body[k]]));
 const scope = req => ({ ownerId: req.user.id, id: req.params.id });
 

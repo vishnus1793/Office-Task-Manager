@@ -7,6 +7,7 @@ import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import Layout from './components/ui/Layout';
+import TaskAlarm from './features/reminders/TaskAlarm';
 import AuthPage from './components/auth/AuthPage';
 import DashboardPage from './components/dashboard/DashboardPage';
 import ProjectsPage from './components/projects/ProjectsPage';
@@ -40,7 +41,7 @@ const AppRoutes = () => (
 
 function AccountRoutes() {
   const { user } = useAuth();
-  return <TimeProvider key={user?.id ?? "guest"} accountId={user?.id ?? "guest"}><AppRoutes /></TimeProvider>;
+  return <TimeProvider key={user?.id ?? "guest"} accountId={user?.id ?? "guest"}><TaskAlarm key={user?.id ?? 'guest'} user={user} /><AppRoutes /></TimeProvider>;
 }
 
 function App() {

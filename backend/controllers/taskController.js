@@ -3,7 +3,7 @@ const { Task, User, Project, ProjectMember } = require('../models');
 
 const createTask = async (req, res, next) => {
   try {
-    const { title, description, status, priority, assignedTo, projectId, dueDate } = req.body;
+    const { title, description, status, priority, assignedTo, projectId, dueDate, reminderAt } = req.body;
 
     const membership = await ProjectMember.findOne({
       where: { userId: req.user.id, projectId },
@@ -33,6 +33,7 @@ const createTask = async (req, res, next) => {
       projectId,
       createdBy: req.user.id,
       dueDate: dueDate || null,
+      reminderAt: reminderAt || null,
     });
 
     const full = await Task.findByPk(task.id, {
@@ -119,7 +120,7 @@ const updateTask = async (req, res, next) => {
       else return res.status(403).json({ message: 'Members can only update task status.' });
     } else {
       // Admin can update everything
-      const { title, description, status, priority, assignedTo, dueDate } = req.body;
+      const { title, description, status, priority, assignedTo, dueDate, reminderAt } = req.body;
       await task.update({
         ...(title && { title }),
         ...(description !== undefined && { description }),
@@ -127,6 +128,7 @@ const updateTask = async (req, res, next) => {
         ...(priority && { priority }),
         ...(assignedTo !== undefined && { assignedTo }),
         ...(dueDate !== undefined && { dueDate }),
+        ...(reminderAt !== undefined && { reminderAt }),
       });
     }
 

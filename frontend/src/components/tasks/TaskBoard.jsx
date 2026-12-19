@@ -5,6 +5,7 @@ import api from '../../api/axios';
 import { Avatar, EmptyState, ConfirmDialog } from '../ui';
 import { formatDate, statusConfig, priorityConfig, isOverdue } from '../../utils';
 import EditTaskModal from './EditTaskModal';
+import ReminderCountdown from '../../features/reminders/ReminderCountdown';
 
 const COLUMNS = [
   { key: 'todo', label: 'To Do' },
@@ -61,6 +62,7 @@ const TaskCard = ({ task, isAdmin, onEdit, onDelete, board }) => {
         {over && <span className="badge bg-red-100 text-red-600 dark:bg-red-900/30 dark:text-red-400 text-xs">Overdue</span>}
       </div>
 
+      {task.reminderAt && task.status !== 'done' && <ReminderCountdown at={task.reminderAt} />}
       <div className="flex items-center justify-between mt-2">
         {task.dueDate ? (
           <span className={`text-xs ${over ? 'text-red-500' : 'text-surface-400'}`}>{formatDate(task.dueDate)}</span>
