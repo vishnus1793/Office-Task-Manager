@@ -2,12 +2,12 @@ import { useState } from 'react';
 import toast from 'react-hot-toast';
 import api from '../../api/axios';
 import { Modal, Spinner } from '../ui';
-import { localInputToISO } from '../../features/reminders/time.mjs';
+import { reminderToISO } from '../../features/reminders/time.mjs';
 
 const CreateTaskModal = ({ personal, open, onClose, projectId, members, onCreated }) => {
   const [form, setForm] = useState({
     title: '', description: '', status: 'todo', priority: 'medium',
-    assignedTo: '', dueDate: '', reminderAt: '', projectId,
+    assignedTo: '', dueDate: '', reminderTime: '', projectId,
   });
   const [loading, setLoading] = useState(false);
 
@@ -15,11 +15,11 @@ const CreateTaskModal = ({ personal, open, onClose, projectId, members, onCreate
     e.preventDefault();
     setLoading(true);
     try {
-      await api.post(personal ? '/normal' : '/tasks', { ...form, assignedTo: form.assignedTo || undefined, dueDate: form.dueDate || undefined, reminderAt: localInputToISO(form.reminderAt) });
+      await api.post(personal ? '/normal' : '/tasks', { ...form, assignedTo: form.assignedTo || undefined, dueDate: form.dueDate || undefined, reminderAt: reminderToISO(form.dueDate, form.reminderTime) });
       toast.success('Task created!');
       onCreated();
       onClose();
-      setForm({ title: '', description: '', status: 'todo', priority: 'medium', assignedTo: '', dueDate: '', reminderAt: '', projectId });
+      setForm({ title: '', description: '', status: 'todo', priority: 'medium', assignedTo: '', dueDate: '', reminderTime: '', projectId });
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to create task');
     } finally {
@@ -70,13 +70,13 @@ const CreateTaskModal = ({ personal, open, onClose, projectId, members, onCreate
           </div>}
           <div>
             <label className="label">Due Date</label>
-            <input type="date" className="input" value={form.dueDate} onChange={f('dueDate')} />
+            <input type="date" className="input" value={form.dueDate} onChange={f('dueDate')} required={Boolean(form.reminderTime)} />
           </div>
         </div>
         <div>
-          <label className="label" htmlFor="task-reminder-at">Reminder date and time (optional)</label>
-          <input id="task-reminder-at" type="datetime-local" className="input" value={form.reminderAt} onChange={f('reminderAt')} />
-          <p className="text-xs text-surface-500 mt-1">An alarm will sound in Taskflow at this time while the app is open and sound is enabled.</p>
+          <label className="label" htmlFor="task-reminder-time">Reminder Time (optional)</label>
+          <input id="task-reminder-time" type="time" className="input" value={form.reminderTime} onChange={f('reminderTime')} />
+          <p className="text-xs text-surface-500 mt-1">Uses the Due Date above. The alarm sounds while Taskflow is open and sound is enabled.</p>
         </div>
         <div className="flex gap-3 pt-2">
           <button type="button" onClick={onClose} className="btn-secondary flex-1">Cancel</button>

@@ -1,4 +1,6 @@
 import NormalPage from './components/tasks/NormalPage';
+import MembersPage from './features/admin/MembersPage';
+import './features/admin/members.css';
 import SecurityPage from './features/security/SecurityPage';
 import TimePage from './features/time/TimePage';
 import { TimeProvider } from './features/time/TimeProvider';
@@ -30,6 +32,7 @@ const AppRoutes = () => (
     <Route path="/" element={<Navigate to="/dashboard" replace />} />
     <Route path="/dashboard" element={<PrivateRoute><Layout><DashboardPage /></Layout></PrivateRoute>} />
     <Route path="/projects" element={<PrivateRoute><Layout><ProjectsPage /></Layout></PrivateRoute>} />
+    <Route path="/admin/members" element={<PrivateRoute><Layout><MembersPage /></Layout></PrivateRoute>} />
     <Route path="/projects/:id" element={<PrivateRoute><Layout><ProjectDetailPage /></Layout></PrivateRoute>} />
     <Route path="/tasks" element={<PrivateRoute><Layout><TasksPage /></Layout></PrivateRoute>} />
     <Route path="/normal" element={<PrivateRoute><Layout><NormalPage /></Layout></PrivateRoute>} />

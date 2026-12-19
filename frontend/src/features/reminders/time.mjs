@@ -25,3 +25,18 @@ export function remainingText(value, now = Date.now()) {
   if (hours) return `${hours}h ${mins}m left`;
   return `${mins}m ${secs}s left`;
 }
+
+// Reminders use the task due date; only the clock time is independently editable.
+export function isoToReminderTime(value) {
+  return isoToLocalInput(value).slice(11, 16);
+}
+export function reminderToISO(dueDate, reminderTime) {
+  if (!reminderTime) return null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate || '') || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(reminderTime)) {
+    throw new Error('Select a valid Due Date and Reminder Time.');
+  }
+  const local = `${dueDate}T${reminderTime}`;
+  const iso = localInputToISO(local);
+  if (isoToLocalInput(iso) !== local) throw new Error('This reminder time does not exist in your timezone.');
+  return iso;
+}

@@ -26,6 +26,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/normal', require('./routes/normal'));
+app.use('/api/admin', require('./routes/admin'));
 
 // Error handling
 app.use(notFound);
