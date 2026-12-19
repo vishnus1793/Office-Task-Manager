@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import toast from 'react-hot-toast';
-import api from '../../api/axios';
 import { useFetch, useDebounce } from '../../hooks';
 import { Avatar, Spinner, EmptyState } from '../ui';
 import { formatDate, statusConfig, priorityConfig, isOverdue } from '../../utils';
@@ -14,7 +12,7 @@ const TaskRow = ({ task, onEdit }) => {
   return (
     <div
       onClick={() => onEdit(task)}
-      className="flex items-center gap-4 px-4 py-3.5 hover:bg-surface-50 dark:hover:bg-surface-700/30 transition-colors cursor-pointer group"
+      className="task-line px-4 py-3.5 hover:bg-surface-50 dark:hover:bg-surface-700/30 transition-colors cursor-pointer group"
     >
       <span className={`w-2 h-2 rounded-full ${sc.dot} shrink-0`} />
       <div className="flex-1 min-w-0">
@@ -23,13 +21,13 @@ const TaskRow = ({ task, onEdit }) => {
         </p>
         <p className="text-xs text-surface-400 mt-0.5">{task.project?.name}</p>
       </div>
-      <span className={`badge text-xs hidden sm:inline-flex ${sc.color}`}>{sc.label}</span>
-      <span className={`badge text-xs hidden md:inline-flex ${pc.color}`}>{pc.label}</span>
+      <span className={`badge text-xs task-status ${sc.color}`}>{sc.label}</span>
+      <span className={`badge text-xs task-priority ${pc.color}`}>{pc.label}</span>
       {task.dueDate ? (
-        <span className={`text-xs hidden lg:block ${over ? 'text-red-500 font-medium' : 'text-surface-400'}`}>
+        <span className={`text-xs task-date ${over ? 'text-red-500 font-medium' : 'text-surface-400'}`}>
           {over ? '⚠ ' : ''}{formatDate(task.dueDate)}
         </span>
-      ) : <span className="w-24 hidden lg:block" />}
+      ) : <span className="w-24 task-date" />}
       {task.assignee ? <Avatar user={task.assignee} size="sm" /> : <div className="w-7 h-7" />}
     </div>
   );
@@ -53,29 +51,9 @@ const TasksPage = () => {
   const setFilter = (k, v) =>
     setFilters((f) => ({ ...f, [k]: f[k] === v ? '' : v }));
 
-  // 🔥 UPDATED PROFESSIONAL BUTTON
   const FilterBtn = ({ label, field, value, active }) => (
-    <button
-      onClick={() => setFilter(field, value)}
-      className={`
-        px-4 py-2 rounded-xl text-sm font-semibold
-         
-        border flex items-center justify-center
-        ${
-          active
-            ? 'text-white'
-            : 'text-surface-600 dark:text-surface-300 '
-        }
-      `}
-      style={{
-        background: active
-          ? 'var(--color-brand)'
-          : 'var(--color-surface)',
-        borderColor: active
-          ? 'var(--color-brand)'
-          : 'var(--color-border)'
-      }}
-    >
+    <button aria-pressed={active} onClick={() => setFilter(field, value)}
+      className={active ? 'btn-primary' : 'btn-secondary'}>
       {label}
     </button>
   );
@@ -93,7 +71,7 @@ const TasksPage = () => {
       </div>
 
       {/* 🔥 FILTERS */}
-      <div className="flex flex-wrap gap-4 items-center">
+      <div className="task-filters">
 
         {/* Search */}
         <div className="relative">
@@ -106,10 +84,8 @@ const TasksPage = () => {
         </div>
 
         {/* Status */}
-        <div className="flex items-center gap-2 bg-surface-100 dark:bg-surface-800 p-2 rounded-xl">
-          <span className="text-xs font-semibold text-surface-400 mr-1">
-            Status:
-          </span>
+        <div className="flex items-center gap-2">
+
           <FilterBtn label="To Do" field="status" value="todo" active={filters.status === 'todo'} />
           <FilterBtn label="In Progress" field="status" value="in_progress" active={filters.status === 'in_progress'} />
           <FilterBtn label="Done" field="status" value="done" active={filters.status === 'done'} />
@@ -122,10 +98,8 @@ const TasksPage = () => {
         </label>
 
         {/* Assigned */}
-        <div className="flex items-center gap-2 bg-surface-100 dark:bg-surface-800 p-2 rounded-xl">
-          <span className="text-xs font-semibold text-surface-400 mr-1">
-            Mine:
-          </span>
+        <div className="flex items-center gap-2">
+
           <FilterBtn label="Assigned to me" field="assignedTo" value="me" active={filters.assignedTo === 'me'} />
         </div>
 
@@ -161,12 +135,12 @@ const TasksPage = () => {
       ) : (
         <div className="card divide-y divide-surface-100 dark:divide-surface-700">
           {/* Header */}
-          <div className="flex items-center gap-4 px-4 py-2.5 bg-surface-50 dark:bg-surface-800/50 rounded-t-2xl">
+          <div className="task-line px-4 py-2.5 bg-surface-50 dark:bg-surface-800/50 rounded-t-2xl">
             <div className="w-2" />
             <p className="flex-1 text-xs font-semibold text-surface-500 uppercase">Task</p>
-            <p className="text-xs font-semibold text-surface-500 w-20 hidden sm:block">Status</p>
-            <p className="text-xs font-semibold text-surface-500 w-20 hidden md:block">Priority</p>
-            <p className="text-xs font-semibold text-surface-500 w-24 hidden lg:block">Due Date</p>
+            <p className="text-xs font-semibold text-surface-500 w-20 task-status">Status</p>
+            <p className="text-xs font-semibold text-surface-500 w-20 task-priority">Priority</p>
+            <p className="text-xs font-semibold text-surface-500 w-24 task-date">Due Date</p>
             <p className="text-xs font-semibold text-surface-500">User</p>
           </div>
 

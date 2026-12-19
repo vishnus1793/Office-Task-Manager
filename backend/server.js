@@ -25,6 +25,7 @@ app.get('/health', (req, res) => res.json({ status: 'ok', timestamp: new Date() 
 app.use('/api/auth', authRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/tasks', taskRoutes);
+app.use('/api/normal', require('./routes/normal'));
 
 // Error handling
 app.use(notFound);

@@ -42,7 +42,7 @@ const taskUpdateRules = [
   body('title').optional().trim().isLength({ min: 2, max: 200 }),
   body('status').optional().isIn(['todo', 'in_progress', 'done']),
   body('priority').optional().isIn(['low', 'medium', 'high']),
-  body('dueDate').optional().isDate(),
+  body('dueDate').optional({ nullable: true }).isDate(),
 ];
 
 module.exports = { validate, signupRules, loginRules, projectRules, taskRules, taskUpdateRules };

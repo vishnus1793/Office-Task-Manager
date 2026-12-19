@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import api from '../../api/axios';
 import { Modal, Spinner } from '../ui';
 
-const CreateTaskModal = ({ open, onClose, projectId, members, onCreated }) => {
+const CreateTaskModal = ({ personal, open, onClose, projectId, members, onCreated }) => {
   const [form, setForm] = useState({
     title: '', description: '', status: 'todo', priority: 'medium',
     assignedTo: '', dueDate: '', projectId,
@@ -14,7 +14,7 @@ const CreateTaskModal = ({ open, onClose, projectId, members, onCreated }) => {
     e.preventDefault();
     setLoading(true);
     try {
-      await api.post('/tasks', { ...form, assignedTo: form.assignedTo || undefined, dueDate: form.dueDate || undefined });
+      await api.post(personal ? '/normal' : '/tasks', { ...form, assignedTo: form.assignedTo || undefined, dueDate: form.dueDate || undefined });
       toast.success('Task created!');
       onCreated();
       onClose();
@@ -58,7 +58,7 @@ const CreateTaskModal = ({ open, onClose, projectId, members, onCreated }) => {
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <div>
+          {!personal && <div>
             <label className="label">Assign To</label>
             <select className="input" value={form.assignedTo} onChange={f('assignedTo')}>
               <option value="">Unassigned</option>
@@ -66,7 +66,7 @@ const CreateTaskModal = ({ open, onClose, projectId, members, onCreated }) => {
                 <option key={m.userId} value={m.userId}>{m.user?.name}</option>
               ))}
             </select>
-          </div>
+          </div>}
           <div>
             <label className="label">Due Date</label>
             <input type="date" className="input" value={form.dueDate} onChange={f('dueDate')} />
