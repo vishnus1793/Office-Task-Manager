@@ -2,7 +2,7 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { useTheme } from '../../contexts/ThemeContext';
 import { Avatar } from '../ui';
-const items = [['/dashboard','Dashboard'],['/projects','Projects'],['/tasks','My Tasks'],['/time','Time & Timer'],['/security','Security']];
+const items = [['/dashboard','Dashboard'],['/projects','Projects'],['/normal','Normal'],['/tasks','My Tasks'],['/time','Time & Timer'],['/security','Security']];
 export default function Sidebar({ isOpen, onClose }) {
   const { user, logout } = useAuth();
   const { dark, toggle } = useTheme();

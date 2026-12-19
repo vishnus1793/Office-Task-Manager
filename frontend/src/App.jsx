@@ -1,3 +1,4 @@
+import NormalPage from './components/tasks/NormalPage';
 import SecurityPage from './features/security/SecurityPage';
 import TimePage from './features/time/TimePage';
 import { TimeProvider } from './features/time/TimeProvider';
@@ -30,6 +31,7 @@ const AppRoutes = () => (
     <Route path="/projects" element={<PrivateRoute><Layout><ProjectsPage /></Layout></PrivateRoute>} />
     <Route path="/projects/:id" element={<PrivateRoute><Layout><ProjectDetailPage /></Layout></PrivateRoute>} />
     <Route path="/tasks" element={<PrivateRoute><Layout><TasksPage /></Layout></PrivateRoute>} />
+    <Route path="/normal" element={<PrivateRoute><Layout><NormalPage /></Layout></PrivateRoute>} />
     <Route path="/security" element={<PrivateRoute><Layout><SecurityPage /></Layout></PrivateRoute>} />
     <Route path="/time" element={<PrivateRoute><Layout><TimePage /></Layout></PrivateRoute>} />
     <Route path="*" element={<Navigate to="/dashboard" replace />} />

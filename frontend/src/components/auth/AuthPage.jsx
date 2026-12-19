@@ -14,10 +14,23 @@ const AuthPage = () => {
   const navigate = useNavigate();
   const [ticket, setTicket] = useState('');
   const [code, setCode] = useState('');
+  const [passkeyOrigin, setPasskeyOrigin] = useState('');
+  const [recovery, setRecovery] = useState(false);
+
+  const resetChallenge = () => {
+    setTicket('');
+    setCode('');
+    setRecovery(false);
+  };
+
   const passkey = async () => {
     setSubmitting(true);
     try {
       const {data} = await api.post('/auth/passkey/login/options');
+      if (data.passkeyOrigin && data.passkeyOrigin !== window.location.origin) {
+        setPasskeyOrigin(data.passkeyOrigin);
+        return;
+      }
       const response = await startAuthentication({optionsJSON:data.options});
       const result = await api.post('/auth/passkey/login/verify',{ticket:data.ticket,response});
       completeLogin(result.data); navigate('/dashboard');
@@ -29,10 +42,18 @@ const AuthPage = () => {
     e.preventDefault();
     setSubmitting(true);
     try {
-      if(ticket){const {data}=await api.post('/auth/mfa/login',{ticket,code});completeLogin(data);navigate('/dashboard');return;}
+      if (ticket) {
+        const { data } = await api.post('/auth/mfa/login', { ticket, code: code.trim() });
+        completeLogin(data);
+        navigate('/dashboard');
+        return;
+      }
       if (mode === 'login') {
         const data = await login(form.email, form.password);
-        if(data.mfaRequired){setTicket(data.ticket);return;}
+        if (data.mfaRequired) {
+          setTicket(data.ticket);
+          return;
+        }
         toast.success('Welcome back!');
       } else {
         await signup(form.name, form.email, form.password);
@@ -40,7 +61,7 @@ const AuthPage = () => {
       }
       navigate('/dashboard');
     } catch (err) {
-      if(ticket){setTicket('');setCode('');}
+      if (ticket) resetChallenge();
       toast.error(err.response?.data?.message || 'Something went wrong');
     } finally {
       setSubmitting(false);
@@ -68,7 +89,11 @@ const AuthPage = () => {
             {['login', 'signup'].map((m) => (
               <button
                 key={m}
-                onClick={() => {setMode(m);setTicket('');}}
+                disabled={submitting}
+                onClick={() => {
+                  setMode(m);
+                  resetChallenge();
+                }}
                 className={`flex-1 py-2 text-sm font-semibold rounded-lg capitalize  ${
                   mode === m
                     ? 'bg-white dark:bg-surface-600 text-surface-900 dark:text-white '
@@ -80,9 +105,60 @@ const AuthPage = () => {
             ))}
           </div>
 
-          {mode === 'login' && !ticket && <button disabled={submitting} className="btn-secondary w-full mb-4" onClick={passkey}>Sign in with passkey / phone QR</button>}
+          {mode === 'login' && (
+            <>
+              {!ticket && (
+                <div className="pb-5 mb-5 border-b border-surface-200 dark:border-surface-700">
+                  {passkeyOrigin ? (
+                    <a className="btn-secondary w-full" href={passkeyOrigin + '/login'}>
+                      Use a passkey at {passkeyOrigin}
+                    </a>
+                  ) : (
+                    <button type="button" disabled={submitting} className="btn-secondary w-full" onClick={passkey}>
+                      Sign in with a Passkey
+                    </button>
+                  )}
+                  <p className="text-sm text-center text-surface-500 mt-2">Use this device or scan a QR code with your phone.</p>
+                </div>
+              )}
+              <h2 className="font-semibold text-surface-900 dark:text-white mb-2">Password + MFA</h2>
+              {!ticket && (
+                <p className="text-sm text-surface-500 mb-4">If MFA is enabled, you’ll enter a code after your password.</p>
+              )}
+            </>
+          )}
           <form onSubmit={handleSubmit} className="space-y-4">
-            {ticket ? <div><label className="label">Authenticator or recovery code</label><input className="input" autoComplete="one-time-code" value={code} onChange={e=>setCode(e.target.value)} required/><button className="btn-primary w-full mt-2" disabled={submitting}>Verify</button><button type="button" className="btn-secondary w-full mt-2" onClick={()=>setTicket('')}>Back</button></div> : <>
+            {ticket ? (
+              <>
+                <div>
+                  <label htmlFor="factor" className="label">
+                    {recovery ? 'Recovery code' : '6-digit authenticator code'}
+                  </label>
+                  <input
+                    id="factor"
+                    className="input"
+                    autoComplete="one-time-code"
+                    inputMode={recovery ? 'text' : 'numeric'}
+                    pattern={recovery ? '[a-fA-F0-9]{32}' : '[0-9]{6}'}
+                    title={recovery ? 'Enter a 32-character hexadecimal recovery code' : 'Enter six digits'}
+                    value={code}
+                    onChange={e => setCode(e.target.value.trim())}
+                    required
+                  />
+                </div>
+                <button type="submit" className="btn-primary w-full" disabled={submitting}>Verify</button>
+                <button type="button" className="btn-secondary w-full" disabled={submitting}
+                  onClick={() => {
+                    setRecovery(!recovery);
+                    setCode('');
+                  }}>
+                  {recovery ? 'Use an authenticator code' : 'Use a recovery code'}
+                </button>
+                <button type="button" className="btn-secondary w-full" disabled={submitting} onClick={resetChallenge}>
+                  Back to sign in
+                </button>
+              </>
+            ) : <>
             {mode === 'signup' && (
               <div>
                 <label className="label">Full Name</label>

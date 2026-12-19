@@ -18,3 +18,12 @@ Do not restore into a database already initialized by the backend. The original 
 `docker compose ps`, `docker compose logs -f`, `docker compose down` (keeps data). Never use `down -v` unless intentionally deleting the container database. Backup with `docker compose exec -T db pg_dump -Fc -U taskflow taskmanager > taskmanager-container.dump`.
 
 Localhost supports WebAuthn; remote deployment requires HTTPS and FRONTEND_URL matching the public origin. Bind address defaults to loopback. Cross-device QR depends on browser/device support. Existing auth limitations remain; not production security audited. Docker builds use npm install because supplied lockfiles predate auth dependencies. Docker runtime/build not verified in authoring environment.
+
+### Passkeys
+
+Use the same browser origin for registration and sign-in. For local Docker, use
+`http://localhost:3001` even when Docker binds to `127.0.0.1`. For a custom deployment,
+set `FRONTEND_URL` to the exact HTTPS origin (including any nonstandard port)
+and recreate the backend. Passkeys are scoped to the relying party domain.
+If MFA is enabled, wait for a new authenticator code after signing in before
+adding a passkey, or use an unused recovery code.

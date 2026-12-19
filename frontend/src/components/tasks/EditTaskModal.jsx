@@ -3,7 +3,7 @@ import toast from 'react-hot-toast';
 import api from '../../api/axios';
 import { Modal, Spinner } from '../ui';
 
-const EditTaskModal = ({ open, task, onClose, members, isAdmin, onUpdated }) => {
+const EditTaskModal = ({ personal, open, task, onClose, members, isAdmin, onUpdated }) => {
   const [form, setForm] = useState({
     title: task?.title || '',
     description: task?.description || '',
@@ -30,7 +30,7 @@ const EditTaskModal = ({ open, task, onClose, members, isAdmin, onUpdated }) => 
     try {
       const payload = isAdmin ? { ...form, assignedTo: form.assignedTo || null, dueDate: form.dueDate || null }
         : { status: form.status };
-      await api.put(`/tasks/${task.id}`, payload);
+      await api.put(`/${personal ? 'normal' : 'tasks'}/${task.id}`, payload);
       toast.success('Task updated!');
       onUpdated();
     } catch (err) {
@@ -79,7 +79,7 @@ const EditTaskModal = ({ open, task, onClose, members, isAdmin, onUpdated }) => 
         </div>
         {isAdmin && (
           <div className="grid grid-cols-2 gap-3">
-            <div>
+            {!personal && <div>
               <label className="label">Assign To</label>
               <select className="input" value={form.assignedTo} onChange={f('assignedTo')}>
                 <option value="">Unassigned</option>
@@ -87,7 +87,7 @@ const EditTaskModal = ({ open, task, onClose, members, isAdmin, onUpdated }) => 
                   <option key={m.userId} value={m.userId}>{m.user?.name}</option>
                 ))}
               </select>
-            </div>
+            </div>}
             <div>
               <label className="label">Due Date</label>
               <input type="date" className="input" value={form.dueDate} onChange={f('dueDate')} />

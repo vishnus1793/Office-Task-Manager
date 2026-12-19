@@ -893,3 +893,41 @@ button {
 .dark .dark\:bg-surface-700 {background:#1e293b}
 .dark .dark\:bg-surface-800 {background:#111827}
 .dark .dark\:bg-surface-950 {background:var(--color-bg)}
+
+.task-line {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) 112px 88px 116px 36px;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 16px;
+}
+.task-line .badge { justify-self: start; }
+.task-line > :last-child { justify-self: center; }
+.task-filters { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.task-filters > :first-child { flex: 1 1 200px; }
+.task-filters .input, .task-filters button { height: 40px; width: auto; white-space: nowrap; }
+.task-filters > :first-child input { width: 100%; }
+.task-board { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; }
+.task-column { min-width: 0; border-radius: 8px; }
+.task-column[data-target]:hover { outline: 2px dashed var(--color-brand); outline-offset: 5px; }
+.task-card { overflow-wrap: anywhere; }
+.task-card[draggable=true] { cursor: grab; }
+.task-move { margin-left: auto; font: inherit; font-size: 12px; color: var(--color-muted); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 5px; padding: 4px; }
+@media (max-width: 1050px) {
+  .task-line { grid-template-columns: 8px minmax(0,1fr) 106px 80px 36px; gap: 10px; }
+  .task-line .task-date { display: none; }
+  .task-board { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .task-line { grid-template-columns: 8px minmax(0,1fr) 96px 32px; gap: 8px; padding: 12px 8px; }
+  .task-line .task-priority { display: none; }
+  .task-filters button { padding: 6px 10px; }
+}
+.security-panel { max-width: 640px; margin: 0 auto; overflow-wrap: anywhere; }
+.security-panel section, .security-panel form { padding: 20px; }
+.security-panel h2 { font-size: 16px; font-weight: 600; }
+.security-panel p { font-size: 14px; color: var(--color-muted); margin-top: 4px; }
+.security-panel a { color: inherit; text-decoration: underline; }
+.security-panel pre { white-space: pre-wrap; font-size: 13px; }
+.security-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.security-row + .security-row { margin-top: 12px; }
