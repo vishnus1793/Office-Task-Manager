@@ -931,3 +931,38 @@ button {
 .security-panel pre { white-space: pre-wrap; font-size: 13px; }
 .security-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .security-row + .security-row { margin-top: 12px; }
+
+
+/* Taskflow: restrained, professional projects surface. */
+.taskflow-projects { max-width: 1180px; margin-inline: auto; padding-block: 10px 32px; }
+.taskflow-projects > div:first-child { margin-bottom: 24px; align-items: center; }
+.taskflow-projects > div:first-child h1 { font-size: 25px; letter-spacing: -0.035em; font-weight: 700; }
+.taskflow-projects > div:first-child p { font-size: 13px; margin-top: 5px; color: var(--color-muted); }
+.taskflow-projects > div:first-child .btn-primary {
+  padding: 10px 16px; border-radius: 9px; font-size: 13px; font-weight: 600;
+  background: #4f46e5; color: #fff; box-shadow: none;
+}
+.taskflow-projects > div:first-child .btn-primary:hover { background: #4338ca; }
+.taskflow-projects > div:nth-child(2) { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.taskflow-projects > div:nth-child(2) > div { margin: 0; }
+.taskflow-projects > div:nth-child(2) > div:first-child { max-width: 100%; }
+.taskflow-projects > div:nth-child(2) > div:first-child > div { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 10px; padding: 3px; gap: 2px; }
+.taskflow-projects > div:nth-child(2) > div:first-child button { padding: 9px 13px; font-size: 12px; border-radius: 7px; white-space: nowrap; }
+.taskflow-projects > div:nth-child(2) > div:last-child { flex: 0 1 300px; min-width: 210px; }
+.taskflow-projects > div:nth-child(2) .input { height: 40px; padding: 8px 12px; border-radius: 9px; font-size: 13px; }
+.taskflow-projects > div:nth-child(3) { gap: 16px; }
+.taskflow-projects > div:nth-child(3) > a { min-width: 0; padding: 20px; border-radius: 12px; border: 1px solid var(--color-border); background: var(--color-surface); box-shadow: none; text-decoration: none; transition: border-color .16s ease, transform .16s ease; }
+.taskflow-projects > div:nth-child(3) > a:hover { border-color: #818cf8; transform: translateY(-1px); }
+.taskflow-projects > div:nth-child(3) > a > div:first-child { margin-bottom: 20px; }
+.taskflow-projects > div:nth-child(3) > a > div:first-child > div:first-child > div:first-child { width: 40px; height: 40px; font-size: 17px; border-radius: 10px; }
+.taskflow-projects > div:nth-child(3) > a h3 { font-size: 15px; font-weight: 650; }
+.taskflow-projects > div:nth-child(3) > a .h-2 { height: 6px; }
+.taskflow-projects > div:nth-child(3) > a .text-xs { font-size: 12px; }
+.taskflow-projects > div:nth-child(3) > a .text-sm { font-size: 13px; }
+.taskflow-projects > div:nth-child(3) > a button { border-radius: 7px; }
+@media (max-width: 700px) {
+  .taskflow-projects > div:nth-child(2) { align-items: stretch; }
+  .taskflow-projects > div:nth-child(2) > div:last-child { flex: 1 1 100%; }
+  .taskflow-projects > div:nth-child(2) > div:first-child { overflow-x: auto; }
+  .taskflow-projects > div:nth-child(2) > div:first-child > div { width: max-content; }
+}

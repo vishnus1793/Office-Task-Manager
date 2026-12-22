@@ -3,6 +3,7 @@ import { useFetch, useDebounce } from '../../hooks';
 import { Avatar, Spinner, EmptyState } from '../ui';
 import { formatDate, statusConfig, priorityConfig, isOverdue } from '../../utils';
 import EditTaskModal from './EditTaskModal';
+import ReminderCountdown from '../../features/reminders/ReminderCountdown';
 
 const TaskRow = ({ task, onEdit }) => {
   const sc = statusConfig[task.status];
@@ -20,6 +21,7 @@ const TaskRow = ({ task, onEdit }) => {
           {task.title}
         </p>
         <p className="text-xs text-surface-400 mt-0.5">{task.project?.name}</p>
+        {task.reminderAt && task.status !== 'done' && <ReminderCountdown at={task.reminderAt} />}
       </div>
       <span className={`badge text-xs task-status ${sc.color}`}>{sc.label}</span>
       <span className={`badge text-xs task-priority ${pc.color}`}>{pc.label}</span>

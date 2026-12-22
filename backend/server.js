@@ -26,6 +26,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/normal', require('./routes/normal'));
+app.use('/api/admin', require('./routes/admin'));
 
 // Error handling
 app.use(notFound);
@@ -36,6 +37,9 @@ const start = async () => {
   try {
     await sequelize.authenticate();
     console.log('✅ Database connected.');
+    // Existing PostgreSQL installations need these columns before Sequelize queries them.
+    await sequelize.query('ALTER TABLE IF EXISTS tasks ADD COLUMN IF NOT EXISTS "reminderAt" TIMESTAMPTZ');
+    await sequelize.query('ALTER TABLE IF EXISTS personal_tasks ADD COLUMN IF NOT EXISTS "reminderAt" TIMESTAMPTZ');
     await sequelize.sync();
     await require('./security').migrate();
     console.log('✅ Database synced.');

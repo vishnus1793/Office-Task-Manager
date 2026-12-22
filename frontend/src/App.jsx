@@ -1,4 +1,6 @@
 import NormalPage from './components/tasks/NormalPage';
+import MembersPage from './features/admin/MembersPage';
+import './features/admin/members.css';
 import SecurityPage from './features/security/SecurityPage';
 import TimePage from './features/time/TimePage';
 import { TimeProvider } from './features/time/TimeProvider';
@@ -7,6 +9,7 @@ import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import Layout from './components/ui/Layout';
+import TaskAlarm from './features/reminders/TaskAlarm';
 import AuthPage from './components/auth/AuthPage';
 import DashboardPage from './components/dashboard/DashboardPage';
 import ProjectsPage from './components/projects/ProjectsPage';
@@ -29,6 +32,7 @@ const AppRoutes = () => (
     <Route path="/" element={<Navigate to="/dashboard" replace />} />
     <Route path="/dashboard" element={<PrivateRoute><Layout><DashboardPage /></Layout></PrivateRoute>} />
     <Route path="/projects" element={<PrivateRoute><Layout><ProjectsPage /></Layout></PrivateRoute>} />
+    <Route path="/admin/members" element={<PrivateRoute><Layout><MembersPage /></Layout></PrivateRoute>} />
     <Route path="/projects/:id" element={<PrivateRoute><Layout><ProjectDetailPage /></Layout></PrivateRoute>} />
     <Route path="/tasks" element={<PrivateRoute><Layout><TasksPage /></Layout></PrivateRoute>} />
     <Route path="/normal" element={<PrivateRoute><Layout><NormalPage /></Layout></PrivateRoute>} />
@@ -40,7 +44,7 @@ const AppRoutes = () => (
 
 function AccountRoutes() {
   const { user } = useAuth();
-  return <TimeProvider key={user?.id ?? "guest"} accountId={user?.id ?? "guest"}><AppRoutes /></TimeProvider>;
+  return <TimeProvider key={user?.id ?? "guest"} accountId={user?.id ?? "guest"}><TaskAlarm key={user?.id ?? 'guest'} user={user} /><AppRoutes /></TimeProvider>;
 }
 
 function App() {
