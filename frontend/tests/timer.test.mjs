@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { initialTimer, elapsedAt, remainingAt, transition, formatTime } from '../src/features/time/timer.mjs';
+test('countdown start, pause, resume, complete, reset',()=>{let t=initialTimer(5000);t=transition(t,'start',1000,true);assert.equal(remainingAt(t,3000),3000);t=transition(t,'pause',3000,true);assert.equal(remainingAt(t,9000),3000);t=transition(t,'start',10000,true);assert.equal(remainingAt(t,15000),0);t=transition(t,'pause',15000,true);assert.equal(t.elapsed,5000);assert.equal(transition(t,'start',16000,true),t);assert.deepEqual(transition(t,'reset',17000,true),initialTimer(5000));});
+test('stopwatch preserves elapsed time and ignores duplicate starts',()=>{let t=transition(initialTimer(),'start',1000);assert.equal(transition(t,'start',2000),t);t=transition(t,'pause',3500);assert.equal(elapsedAt(t,9000),2500);t=transition(t,'start',10000);assert.equal(elapsedAt(t,11500),4000);assert.equal(elapsedAt(transition(t,'reset',12000),13000),0);});
+test('formatting and countdown rounding',()=>{assert.equal(formatTime(3661000),'01:01:01');assert.equal(formatTime(1,true),'00:00:01');assert.equal(formatTime(-1),'00:00:00');});
