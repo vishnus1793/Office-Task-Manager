@@ -11,6 +11,7 @@ const verifyToken = async (req, res, next) => {
     const token = authHeader.split(' ')[1];
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
+    if(decoded.authVersion !== 2) return res.status(401).json({message:'Scan to sign in again.'});
     const user = await User.findByPk(decoded.id);
     if (!user) {
       return res.status(401).json({ message: 'User not found. Token invalid.' });

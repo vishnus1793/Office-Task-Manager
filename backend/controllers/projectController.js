@@ -16,7 +16,7 @@ const createProject = async (req, res, next) => {
     await ProjectMember.create({
       userId: req.user.id,
       projectId: project.id,
-      role: 'admin',
+      role: 'member',
     });
 
     const full = await Project.findByPk(project.id, {
@@ -115,12 +115,12 @@ const addMember = async (req, res, next) => {
     const { email, role = 'member' } = req.body;
     const projectId = req.params.id;
 
-    // Only project admins can add members
+    // Only collaborators can add members
     const requesterMembership = await ProjectMember.findOne({
       where: { userId: req.user.id, projectId },
     });
-    if (!requesterMembership || requesterMembership.role !== 'admin') {
-      return res.status(403).json({ message: 'Only project admins can add members.' });
+    if (!requesterMembership) {
+      return res.status(403).json({ message: 'Only collaborators can add members.' });
     }
 
     const userToAdd = await User.findOne({ where: { email } });
@@ -135,16 +135,8 @@ const addMember = async (req, res, next) => {
       return res.status(409).json({ message: 'User is already a member.' });
     }
 
-    const member = await ProjectMember.create({
-      userId: userToAdd.id,
-      projectId,
-      role,
-    });
-
-    res.status(201).json({
-      message: 'Member added.',
-      member: { ...member.toJSON(), user: userToAdd.toSafeJSON() },
-    });
+    const request = await require('../routes/collaboration').send(req.user.id,userToAdd.id,projectId);
+    res.status(201).json({message:'Request sent.',request});
   } catch (err) {
     next(err);
   }
@@ -157,16 +149,16 @@ const removeMember = async (req, res, next) => {
     const requesterMembership = await ProjectMember.findOne({
       where: { userId: req.user.id, projectId },
     });
-    if (!requesterMembership || requesterMembership.role !== 'admin') {
-      return res.status(403).json({ message: 'Only project admins can remove members.' });
+    if (!requesterMembership) {
+      return res.status(403).json({ message: 'Only collaborators can remove members.' });
     }
 
     if (userId === req.user.id) {
       return res.status(400).json({ message: 'You cannot remove yourself.' });
     }
 
-    await ProjectMember.destroy({ where: { userId, projectId } });
-    res.json({ message: 'Member removed.' });
+    return res.status(403).json({message:'Collaborators cannot remove other users.'});
+
   } catch (err) {
     next(err);
   }
@@ -177,8 +169,8 @@ const deleteProject = async (req, res, next) => {
     const membership = await ProjectMember.findOne({
       where: { userId: req.user.id, projectId: req.params.id },
     });
-    if (!membership || membership.role !== 'admin') {
-      return res.status(403).json({ message: 'Only project admins can delete projects.' });
+    if (!membership) {
+      return res.status(403).json({ message: 'Only collaborators can delete projects.' });
     }
 
     await Project.destroy({ where: { id: req.params.id } });

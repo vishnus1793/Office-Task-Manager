@@ -1,7 +1,7 @@
 import NormalPage from './components/tasks/NormalPage';
-import MembersPage from './features/admin/MembersPage';
-import './features/admin/members.css';
-import SecurityPage from './features/security/SecurityPage';
+import CollaborationPage from './components/CollaborationPage';
+import DevicePage from './components/auth/DevicePage';
+
 import TimePage from './features/time/TimePage';
 import { TimeProvider } from './features/time/TimeProvider';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
@@ -32,11 +32,14 @@ const AppRoutes = () => (
     <Route path="/" element={<Navigate to="/dashboard" replace />} />
     <Route path="/dashboard" element={<PrivateRoute><Layout><DashboardPage /></Layout></PrivateRoute>} />
     <Route path="/projects" element={<PrivateRoute><Layout><ProjectsPage /></Layout></PrivateRoute>} />
-    <Route path="/admin/members" element={<PrivateRoute><Layout><MembersPage /></Layout></PrivateRoute>} />
+    <Route path="/people" element={<PrivateRoute><Layout><CollaborationPage people /></Layout></PrivateRoute>} />
+    <Route path="/requests" element={<PrivateRoute><Layout><CollaborationPage /></Layout></PrivateRoute>} />
+    <Route path="/scan" element={<DevicePage />} />
+    <Route path="/enroll" element={<DevicePage enroll />} />
     <Route path="/projects/:id" element={<PrivateRoute><Layout><ProjectDetailPage /></Layout></PrivateRoute>} />
     <Route path="/tasks" element={<PrivateRoute><Layout><TasksPage /></Layout></PrivateRoute>} />
     <Route path="/normal" element={<PrivateRoute><Layout><NormalPage /></Layout></PrivateRoute>} />
-    <Route path="/security" element={<PrivateRoute><Layout><SecurityPage /></Layout></PrivateRoute>} />
+
     <Route path="/time" element={<PrivateRoute><Layout><TimePage /></Layout></PrivateRoute>} />
     <Route path="*" element={<Navigate to="/dashboard" replace />} />
   </Routes>

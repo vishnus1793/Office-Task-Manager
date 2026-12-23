@@ -1,0 +1,4 @@
+require('dotenv').config();
+const crypto=require('node:crypto');
+const {sequelize,User}=require('../models');
+(async()=>{try{const [email,name]=process.argv.slice(2);if(!email)throw Error('Usage: node scripts/enroll-device.js email "Name"');await sequelize.authenticate();await require('../security/qr').migrate();let user=await User.findOne({where:{email:email.toLowerCase()}});if(!user){if(!name)throw Error('Name required for new user');user=await User.create({email:email.toLowerCase(),name,password:crypto.randomBytes(32).toString('hex')});}const device=crypto.randomBytes(32).toString('hex');await sequelize.query('INSERT INTO qr_devices VALUES ($1,$2)',{bind:[crypto.createHash('sha256').update(device).digest('hex'),user.id]});console.log(new URL('/enroll#'+device,process.env.FRONTEND_URL||'http://localhost:3001').href);}finally{await sequelize.close();}})().catch(e=>{console.error(e.message);process.exitCode=1;});

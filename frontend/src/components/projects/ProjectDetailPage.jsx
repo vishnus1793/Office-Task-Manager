@@ -3,21 +3,20 @@ import { useParams, Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api from '../../api/axios';
 import { useFetch } from '../../hooks';
-import { Modal, Avatar, Badge, Spinner, EmptyState } from '../ui';
+import { Modal, Avatar, Spinner, EmptyState } from '../ui';
 import TaskBoard from '../tasks/TaskBoard';
 import CreateTaskModal from '../tasks/CreateTaskModal';
 
 const AddMemberModal = ({ open, onClose, projectId, onAdded }) => {
   const [email, setEmail] = useState('');
-  const [role, setRole] = useState('member');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     try {
-      await api.post(`/projects/${projectId}/members`, { email, role });
-      toast.success('Member added!');
+      await api.post(`/projects/${projectId}/members`, { email });
+      toast.success('Request sent!');
       setEmail('');
       onAdded();
       onClose();
@@ -29,24 +28,17 @@ const AddMemberModal = ({ open, onClose, projectId, onAdded }) => {
   };
 
   return (
-    <Modal open={open} onClose={onClose} title="Add Team Member">
+    <Modal open={open} onClose={onClose} title="Invite collaborator">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label className="label">Email Address</label>
           <input type="email" className="input" placeholder="colleague@company.com"
             value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
-        <div>
-          <label className="label">Role</label>
-          <select className="input" value={role} onChange={(e) => setRole(e.target.value)}>
-            <option value="member">Member</option>
-            <option value="admin">Admin</option>
-          </select>
-        </div>
         <div className="flex gap-3 pt-2">
           <button type="button" onClick={onClose} className="btn-secondary flex-1">Cancel</button>
           <button type="submit" disabled={loading} className="btn-primary flex-1 justify-center">
-            {loading ? <Spinner size="sm" /> : 'Add Member'}
+            {loading ? <Spinner size="sm" /> : 'Send request'}
           </button>
         </div>
       </form>
@@ -62,18 +54,7 @@ const ProjectDetailPage = () => {
   const [activeTab, setActiveTab] = useState('board');
 
   const project = data?.project;
-  const userRole = data?.userRole;
-  const isAdmin = userRole === 'admin';
-
-  const removeMember = async (userId) => {
-    try {
-      await api.delete(`/projects/${id}/members/${userId}`);
-      toast.success('Member removed');
-      refetch();
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to remove member');
-    }
-  };
+  const isAdmin = true;
 
   if (loading) {
     return <div className="flex justify-center items-center h-64"><Spinner size="lg" /></div>;
@@ -116,7 +97,7 @@ const ProjectDetailPage = () => {
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
               </svg>
-              Add Member
+              Send request
             </button>
             <button onClick={() => setShowCreateTask(true)} className="btn-primary">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -130,7 +111,7 @@ const ProjectDetailPage = () => {
 
       {/* Tabs */}
       <div className="flex gap-1 border-b border-surface-200 dark:border-surface-700">
-        {['board', 'members'].map((tab) => (
+        {['board', 'people'].map((tab) => (
           <button key={tab} onClick={() => setActiveTab(tab)}
             className={`px-4 py-2.5 text-sm font-medium capitalize  border-b-2 -mb-px ${
               activeTab === tab
@@ -147,10 +128,10 @@ const ProjectDetailPage = () => {
         <TaskBoard tasks={tasks} projectId={id} isAdmin={isAdmin} members={members} onUpdate={refetch} />
       )}
 
-      {activeTab === 'members' && (
+      {activeTab === 'people' && (
         <div className="card divide-y divide-surface-100 dark:divide-surface-700">
           {members.length === 0 ? (
-            <div className="p-8 text-center text-surface-400">No members yet</div>
+            <div className="p-8 text-center text-surface-400">No collaborators yet</div>
           ) : (
             members.map((m) => (
               <div key={m.id} className="flex items-center gap-4 p-4">
@@ -159,17 +140,6 @@ const ProjectDetailPage = () => {
                   <p className="text-sm font-semibold text-surface-900 dark:text-white">{m.user?.name}</p>
                   <p className="text-xs text-surface-400">{m.user?.email}</p>
                 </div>
-                <span className={`badge capitalize ${m.role === 'admin' ? 'bg-brand-100 dark:bg-brand-900/30 text-brand-600 dark:text-brand-400' : 'bg-surface-100 dark:bg-surface-700 text-surface-600 dark:text-surface-300'}`}>
-                  {m.role}
-                </span>
-                {isAdmin && (
-                  <button
-  onClick={() => removeMember(m.userId)}
-  className="px-3 py-1 text-sm font-medium text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
->
-  Remove Member
-</button>
-                )}
               </div>
             ))
           )}

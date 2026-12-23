@@ -11,10 +11,6 @@ const createTask = async (req, res, next) => {
     if (!membership) {
       return res.status(403).json({ message: 'You are not a member of this project.' });
     }
-    if (membership.role !== 'admin') {
-      return res.status(403).json({ message: 'Only project admins can create tasks.' });
-    }
-
     if (assignedTo) {
       const assigneeMembership = await ProjectMember.findOne({
         where: { userId: assignedTo, projectId },
@@ -29,13 +25,14 @@ const createTask = async (req, res, next) => {
       description,
       status: status || 'todo',
       priority: priority || 'medium',
-      assignedTo: assignedTo || null,
+      assignedTo: assignedTo === req.user.id ? assignedTo : null,
       projectId,
       createdBy: req.user.id,
       dueDate: dueDate || null,
       reminderAt: reminderAt || null,
     });
 
+    if (assignedTo && assignedTo !== req.user.id) await require('../routes/collaboration').send(req.user.id,assignedTo,projectId,task.id);
     const full = await Task.findByPk(task.id, {
       include: [
         { model: User, as: 'assignee', attributes: ['id', 'name', 'email', 'avatar'] },
@@ -110,26 +107,19 @@ const updateTask = async (req, res, next) => {
       return res.status(403).json({ message: 'Access denied.' });
     }
 
-    // Members can only update status of assigned tasks
-    if (membership.role === 'member') {
-      if (task.assignedTo !== req.user.id) {
-        return res.status(403).json({ message: 'You can only update your own tasks.' });
-      }
-      const { status } = req.body;
-      if (status) await task.update({ status });
-      else return res.status(403).json({ message: 'Members can only update task status.' });
-    } else {
-      // Admin can update everything
       const { title, description, status, priority, assignedTo, dueDate, reminderAt } = req.body;
+      if (assignedTo && !await ProjectMember.findOne({where:{userId:assignedTo,projectId:task.projectId}})) return res.status(400).json({message:'Recipient must collaborate on project.'});
       await task.update({
         ...(title && { title }),
         ...(description !== undefined && { description }),
         ...(status && { status }),
         ...(priority && { priority }),
-        ...(assignedTo !== undefined && { assignedTo }),
+        ...(assignedTo === null || assignedTo === req.user.id ? { assignedTo } : {}),
         ...(dueDate !== undefined && { dueDate }),
         ...(reminderAt !== undefined && { reminderAt }),
       });
+    if (assignedTo && assignedTo !== req.user.id && assignedTo !== task.assignedTo) {
+      await require('../routes/collaboration').send(req.user.id,assignedTo,task.projectId,task.id);
     }
 
     const updated = await Task.findByPk(task.id, {
@@ -154,8 +144,8 @@ const deleteTask = async (req, res, next) => {
     const membership = await ProjectMember.findOne({
       where: { userId: req.user.id, projectId: task.projectId },
     });
-    if (!membership || membership.role !== 'admin') {
-      return res.status(403).json({ message: 'Only project admins can delete tasks.' });
+    if (!membership) {
+      return res.status(403).json({ message: 'Only collaborators can delete tasks.' });
     }
 
     await task.destroy();

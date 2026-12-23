@@ -60,7 +60,7 @@ User.prototype.comparePassword = async function (candidatePassword) {
 };
 
 User.prototype.toSafeJSON = function () {
-  const { password, ...safe } = this.toJSON();
+  const { password, role, ...safe } = this.toJSON();
   return safe;
 };
 
